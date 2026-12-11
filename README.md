@@ -29,10 +29,6 @@ LLM_BACKEND=rules uvicorn app.main:app --reload
 # Option B: real AI classification with Claude
 export ANTHROPIC_API_KEY=sk-ant-...                 # your key
 uvicorn app.main:app --reload
-
-# Option C: real AI classification with Google Gemini
-export GOOGLE_API_KEY=your-key                      # from aistudio.google.com/apikey
-uvicorn app.main:app --reload
 ```
 
 Open http://127.0.0.1:8000. The header shows which backend is running.
@@ -43,11 +39,9 @@ The app does not read `.env` automatically. Either `export` the variables, or ru
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `LLM_BACKEND` | `auto` | `anthropic`, `gemini`, `rules`, or `auto` (anthropic if its key is set, else gemini if a Google key is set, else rules) |
+| `LLM_BACKEND` | `auto` | `anthropic`, `rules`, or `auto` (anthropic if a key is set, otherwise rules) |
 | `ANTHROPIC_API_KEY` | none | Needed for the `anthropic` backend |
-| `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Claude model used for classification |
-| `GOOGLE_API_KEY` | none | Google Gemini key from https://aistudio.google.com/apikey. `GEMINI_API_KEY` also works. |
-| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model used for classification |
+| `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Model used for classification |
 | `DB_PATH` | `data/triage.db` | SQLite file |
 | `MAX_BATCH_ROWS` | `500` | Maximum tickets per CSV upload |
 
@@ -138,7 +132,7 @@ The script prints per-field accuracy, exact-match accuracy (all four fields corr
 | Team | 19 / 20 (95%) |
 | All four fields | 12 / 20 (60%) |
 
-**Claude and Gemini results: not yet measured.** The sandbox where this was built had no API key. Run the command above with your key and record the numbers here.
+**Claude results: not yet measured.** The sandbox where this was built had no API key. Run the command above with your key and record the numbers here.
 
 Notes on these numbers:
 
@@ -154,7 +148,7 @@ pip install -r requirements-dev.txt
 LLM_BACKEND=rules pytest -q
 ```
 
-72 tests cover the schema, the retry loop (malformed JSON, wrong enums, extra keys, API errors), the rules classifier on all samples, the Anthropic and Gemini clients' request and response handling (HTTP mocked), and every API endpoint.
+68 tests cover the schema, the retry loop (malformed JSON, wrong enums, extra keys, API errors), the rules classifier on all samples, the Anthropic client's request and response handling (HTTP mocked), and every API endpoint.
 
 ## Deploy
 
@@ -165,7 +159,6 @@ The app is one container with no external database.
 ```bash
 docker build -t ticket-triage .
 docker run -p 8000:8000 -e ANTHROPIC_API_KEY=sk-ant-... ticket-triage
-# or, with Google:  docker run -p 8000:8000 -e GOOGLE_API_KEY=... ticket-triage
 ```
 
 **Hosting platforms** (Render, Railway, Fly.io, Cloud Run, or similar). Create a web service from this folder, or from the Dockerfile:
